@@ -10,8 +10,7 @@ int main(int argc, char *argv[])
     //uint64_t x[31] = {0}; only enable when testing
     uint64_t pc = 0; 
     uint64_t v = 0;
-    uint32_t opcode = 0; 
-    uint64_t sp = 0; 
+    uint32_t opcode = 0;  
     size_t memory_size = sizeof memory;
     //uint8_t nzcv = 0; only enable when testing
     uint8_t rd;
@@ -50,8 +49,7 @@ int main(int argc, char *argv[])
         
         
         fprintf(location,"uint8_t memory[65536] = {0};\n");
-        fprintf(location,"uint64_t x[31] = {0};\n");
-        fprintf(location,"uint64_t sp = 0;\n");
+        fprintf(location,"uint64_t x[32] = {0};\n");
         fprintf(location,"size_t memory_size = sizeof memory;\n");
         fprintf(location,"uint8_t nzcv = 0;\n");
         fprintf(location,"uint64_t v = 0;\n\n"); // used for jump instruction (future add)
@@ -100,6 +98,23 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+            case 0xD65F0000: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rn = (opcode >> 5) & 0x1F;
+            if (rn != 31)
+            {
+                fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",x[rn]);
+            }
+            else
+            {
+                fprintf(location,"goto HLJ_0x0;\n");
+            }
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
         }
 
         switch (opcode & 0xFF800000)
@@ -116,7 +131,6 @@ int main(int argc, char *argv[])
             {
                 imm12 = imm12 << 12;
             }
-
             fprintf(location,"x[%u] = x[%u] + %u;\n",rd,rn,imm12);
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
