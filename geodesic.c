@@ -92,26 +92,43 @@ int main(int argc, char *argv[])
             {
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
+
             rn = (opcode >> 5) & 0x1F;
-            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",x[rn]);
+    
+            if (rn != 31)
+            {
+                fprintf(location,"v = x[%u];\n",rn);
+                fprintf(location,"goto jump;\n");
+            }
+            else
+            {
+                fprintf(location,"goto HLJ_0x0;\n");
+            }
+
             fprintf(location,"}\n"); //HLJ end bracket
+
             goto sum;
             break;
             }
             case 0xD65F0000: 
             {
+
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
+
             rn = (opcode >> 5) & 0x1F;
+            
             if (rn != 31)
             {
-                fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",x[rn]);
+                fprintf(location,"v = x[%u];\n",rn);
+                fprintf(location,"goto jump;\n");
             }
             else
             {
                 fprintf(location,"goto HLJ_0x0;\n");
             }
             fprintf(location,"}\n"); //HLJ end bracket
+            
             goto sum;
             break;
             }
