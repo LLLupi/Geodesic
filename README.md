@@ -27,6 +27,6 @@ rom.bin is the ARM64 file and output.c will be the decompiled version of the ARM
 
 ### Current Progress
 
-Opcodes (Base A64): 4/354
+Opcodes (Base A64): 5/354
 
 ![Progress](https://progress-bar.xyz/4/?scale=354&width=250&progress_color=22c55e&as_percent=true)
