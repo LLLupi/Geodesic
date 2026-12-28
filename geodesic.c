@@ -1,0 +1,167 @@
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <stdlib.h>
+int main(int argc, char *argv[])
+{
+    uint8_t memory[65536] = {0};
+    //uint64_t x[31] = {0}; only enable when testing
+    uint64_t pc = 0; 
+    uint64_t v = 0;
+    uint32_t opcode = 0; 
+    uint64_t sp = 0; 
+    size_t memory_size = sizeof memory;
+    //uint8_t nzcv = 0; only enable when testing
+    uint8_t rd;
+    uint8_t rn;
+    uint32_t imm12;
+    uint32_t imm24;
+    uint8_t sh;
+
+    if (memory_size < 4)
+    {
+        printf("Memory error, Insuficent memory. You need at least 4 bytes.\n");
+        return 1;
+    }
+
+    if (argc < 3)
+    {
+        printf("How to use:\n");
+        printf("geodesic rom.bin output.c\n");
+        return 2;
+    }
+
+    else
+    {
+        FILE *rom = fopen(argv[1], "rb");
+        size_t rom_size = fread(&memory[pc], 1, memory_size - pc, rom);
+        fclose(rom);
+        FILE *location = fopen(argv[2], "w");
+
+        fprintf(location,"#include <stdint.h>\n");
+        fprintf(location,"#include <stddef.h>\n");
+        fprintf(location,"#include <stdio.h>\n\n");
+
+        
+        fprintf(location,"int main(void)\n");
+        fprintf(location,"{\n"); //main start bracket
+        
+        
+        fprintf(location,"uint8_t memory[65536] = {0};\n");
+        fprintf(location,"uint64_t x[31] = {0};\n");
+        fprintf(location,"uint64_t sp = 0;\n");
+        fprintf(location,"size_t memory_size = sizeof memory;\n");
+        fprintf(location,"uint8_t nzcv = 0;\n");
+        fprintf(location,"uint64_t v = 0;\n\n"); // used for jump instruction (future add)
+        fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",pc);
+        fprintf(location,"jump:\n");
+        fprintf(location,"switch (v)\n");
+        fprintf(location,"{\n"); //switch start bracket
+        for (int i = pc; i < rom_size; i = i + 4)
+        {
+            fprintf(location,"case 0x%" PRIX64 ":\n",i);
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",i);
+        }
+        fprintf(location,"default:\n");
+        fprintf(location, "printf(\"Error: illegal/Wrong memory access (1)\\n\");\n");
+        fprintf(location,"return 1;\n");
+        fprintf(location,"}\n\n"); //switch end bracket
+        
+
+
+        
+        uint64_t start = pc;
+        for (int i = pc; i - start < rom_size; i = i + 4)
+        {
+        opcode = memory[pc] | memory[pc + 1] << 8 | memory[pc + 2] << 16 | (uint32_t)memory[pc + 3] << 24;
+        switch (opcode & 0xFF800000)
+        {
+            case 0x91000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+
+            fprintf(location,"x[%u] = x[%u] + %u;\n",rd,rn,imm12);
+            fprintf(location,"}\n"); //HLJ end bracket
+            break;
+            
+            }
+            
+            case 0x11000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+            
+            fprintf(location,"uint32_t result = (uint32_t)x[%u] + %u;\n",rn,imm12);
+            fprintf(location,"x[%u] = result;\n",rd);
+            fprintf(location,"}\n"); //HLJ end bracket
+            break;
+            }
+
+            case 0xB1000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+            fprintf(location,"uint64_t result = x[%u] + %u;\n",rn,imm12);
+            fprintf(location,"nzcv = (~x[%u] & result) >> 63 | (result < %u) << 1 | (result == 0) << 2 | (result >> 63) << 3;\n",rn,imm12);
+            fprintf(location,"x[%u] = result;\n",rd);
+            fprintf(location,"}\n"); //HLJ end bracket
+            break;
+            }
+
+            case 0x31000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+            fprintf(location,"uint32_t result = (uint32_t)x[%u] + %u;\n",rn,imm12);
+            fprintf(location,"nzcv = (~x[%u] & result) >> 31 | (result < %u) << 1 | (result == 0) << 2 | (result >> 31) << 3;\n",rn,imm12);
+            fprintf(location,"x[%u] = result;\n",rd);
+            fprintf(location,"}\n"); //HLJ end bracket
+            break;
+            }
+            case 0x9A000000:
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            fprintf(location,"}\n"); //HLJ end bracket
+            break;
+        }
+        pc = pc + 4;
+        }
+        fprintf(location,"}\n"); //main end bracket
+        return 0;
+    }
+}
