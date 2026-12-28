@@ -88,6 +88,19 @@ int main(int argc, char *argv[])
             break;
             }
         }
+            switch (opcode & 0xFFFF0000)
+        {
+            case 0xD61F0000: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rn = (opcode >> 5) & 0x1F;
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",x[rn]);
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+        }
 
         switch (opcode & 0xFF800000)
         {
