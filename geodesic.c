@@ -76,6 +76,19 @@ int main(int argc, char *argv[])
         for (int i = pc; i - start < rom_size; i = i + 4)
         {
         opcode = memory[pc] | memory[pc + 1] << 8 | memory[pc + 2] << 16 | (uint32_t)memory[pc + 3] << 24;
+        
+        switch (opcode)
+        {
+            case 0xD503201F: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+        }
+
         switch (opcode & 0xFF800000)
         {
             case 0x91000000:
@@ -93,6 +106,7 @@ int main(int argc, char *argv[])
 
             fprintf(location,"x[%u] = x[%u] + %u;\n",rd,rn,imm12);
             fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
             break;
             
             }
@@ -113,6 +127,7 @@ int main(int argc, char *argv[])
             fprintf(location,"uint32_t result = (uint32_t)x[%u] + %u;\n",rn,imm12);
             fprintf(location,"x[%u] = result;\n",rd);
             fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
             break;
             }
 
@@ -132,6 +147,7 @@ int main(int argc, char *argv[])
             fprintf(location,"nzcv = (~x[%u] & result) >> 63 | (result < %u) << 1 | (result == 0) << 2 | (result >> 63) << 3;\n",rn,imm12);
             fprintf(location,"x[%u] = result;\n",rd);
             fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
             break;
             }
 
@@ -151,14 +167,13 @@ int main(int argc, char *argv[])
             fprintf(location,"nzcv = (~x[%u] & result) >> 31 | (result < %u) << 1 | (result == 0) << 2 | (result >> 31) << 3;\n",rn,imm12);
             fprintf(location,"x[%u] = result;\n",rd);
             fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
             break;
-            }
-            case 0xD503201F:
-            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
-            fprintf(location,"{\n"); //HLJ start bracket
-            fprintf(location,"}\n"); //HLJ end bracket
-            break;
+            }            
         }
+        
+
+        sum:
         pc = pc + 4;
         }
         fprintf(location,"}\n"); //main end bracket
