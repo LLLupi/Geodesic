@@ -153,7 +153,7 @@ int main(int argc, char *argv[])
             fprintf(location,"}\n"); //HLJ end bracket
             break;
             }
-            case 0x9A000000:
+            case 0xD503201F:
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             fprintf(location,"}\n"); //HLJ end bracket
