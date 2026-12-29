@@ -29,4 +29,4 @@ rom.bin is the ARM64 file and output.c will be the decompiled version of the ARM
 
 Opcodes (Base A64): 8/364
 
-![Progress](https://progress-bar.xyz/4/?scale=354&width=250&progress_color=22c55e&as_percent=true)
+(https://progress-bar.xyz/4/?scale=354&width=250&progress_color=22c55e&as_percent=true)
