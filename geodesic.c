@@ -15,7 +15,9 @@ int main(int argc, char *argv[])
     //uint8_t nzcv = 0; only enable when testing
     uint8_t rd;
     uint8_t rn;
+    uint8_t rt;
     uint32_t imm12;
+    uint64_t imm19;
     uint32_t imm24;
     uint64_t imm26;
     uint8_t sh;
@@ -223,6 +225,62 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }            
+        }
+        switch (opcode & 0xFF000000)
+        {
+            case 0xB4000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rt = opcode & 0x1F;
+            imm19 = ((opcode & 0x00FFFFE0) >> 5);
+            uint8_t digit = imm19 >> 18;
+
+            if (digit == 1)
+            {
+                imm19 = imm19 | 0xFFFFFFFFFFF80000;
+            }
+            imm19 = (imm19 * 4) + pc;
+
+            fprintf(location,"if (x[%u] == 0)\n",rt);
+            fprintf(location,"{\n"); //if start bracket
+            
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            
+            fprintf(location,"}\n"); //if end bracket
+            
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
+            
+            case 0x34000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+
+            imm19 = ((opcode & 0x00FFFFE0) >> 5);
+            uint8_t digit = imm19 >> 18;
+
+            if (digit == 1)
+            {
+                imm19 = imm19 | 0xFFFFFFFFFFF80000;
+            }
+            imm19 = (imm19 * 4) + pc;
+
+            fprintf(location,"if ((uint32_t)x[%u] == 0)\n",rt);
+            fprintf(location,"{\n"); //if start bracket
+            
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            
+            fprintf(location,"}\n"); //if end bracket
+            
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
         }
         switch (opcode & 0xFC000000)
         {
