@@ -89,6 +89,15 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+            case 0xD500401F:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            fprintf(location,"nzcv = nzcv ^ 2 \n");
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
         }
         switch (opcode & 0xFFFFFC1F)
         {
@@ -399,7 +408,7 @@ int main(int argc, char *argv[])
 
             if (digit == 1)
             {
-                imm14 |= 0xFFFFFFFFFFFFC000
+                imm14 |= 0xFFFFFFFFFFFFC000;
             }
             imm14 = (imm14 * 4) + pc;
 
@@ -434,7 +443,7 @@ int main(int argc, char *argv[])
 
             if (digit == 1)
             {
-                imm14 |= 0xFFFFFFFFFFFFC000
+                imm14 |= 0xFFFFFFFFFFFFC000;
             }
             imm14 = (imm14 * 4) + pc;
 
@@ -470,7 +479,7 @@ int main(int argc, char *argv[])
 
             if (digit == 1)
             {
-                imm14 |= 0xFFFFFFFFFFFFC000
+                imm14 |= 0xFFFFFFFFFFFFC000;
             }
             imm14 = (imm14 * 4) + pc;
 
@@ -478,7 +487,7 @@ int main(int argc, char *argv[])
 
             if (rt != 31)
             {
-            fprintf(location,"if (((x[%u] >> %u ) & 1) == 0)\n",rt,selbit);
+            fprintf(location,"if (((x[%u] >> %u ) & 1) == 1)\n",rt,selbit);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
@@ -502,7 +511,7 @@ int main(int argc, char *argv[])
 
             if (digit == 1)
             {
-                imm14 |= 0xFFFFFFFFFFFFC000
+                imm14 |= 0xFFFFFFFFFFFFC000;
             }
             imm14 = (imm14 * 4) + pc;
 
