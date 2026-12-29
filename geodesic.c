@@ -17,6 +17,7 @@ int main(int argc, char *argv[])
     uint8_t rn;
     uint32_t imm12;
     uint32_t imm24;
+    uint64_t imm26;
     uint8_t sh;
 
     if (memory_size < 4)
@@ -86,7 +87,7 @@ int main(int argc, char *argv[])
             break;
             }
         }
-            switch (opcode & 0xFFFF0000)
+        switch (opcode & 0xFFFFFC1F)
         {
             case 0xD61F0000: 
             {
@@ -215,7 +216,29 @@ int main(int argc, char *argv[])
             break;
             }            
         }
-        
+        switch (opcode & 0xFC000000)
+        {
+            case 0x14000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            
+            imm26 = opcode & 0x03FFFFFF;
+            uint8_t digit = imm26 >> 25;
+            if (digit == 1)
+            {
+                imm26 = imm26 | 0xFFFFFFFFFC000000;
+            }
+
+            imm26 = (imm26 * 4) + pc;
+            
+            fprintf(location,"goto HLJ_0x%" PRIX64 ":\n",imm26);
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
+        }
 
         sum:
         pc = pc + 4;
