@@ -93,7 +93,7 @@ int main(int argc, char *argv[])
             {
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
-            fprintf(location,"nzcv = nzcv ^ 2 \n");
+            fprintf(location,"nzcv = nzcv ^ 2;\n");
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
