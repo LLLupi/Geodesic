@@ -136,6 +136,32 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+            
+            case 0xD63F0000: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+
+            rn = (opcode >> 5) & 0x1F;
+    
+            if (rn != 31)
+            {
+                fprintf(location,"v = x[%u];\n",rn);
+                fprintf(location,"x[30] = 0x%" PRIX64 ";\n",(pc + 4));
+                fprintf(location,"goto jump;\n");
+            }
+            else
+            {
+                fprintf(location,"x[30] = 0x%" PRIX64 ";\n",(pc + 4));
+                fprintf(location,"goto HLJ_0x0;\n");
+            }
+
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
+
         }
 
         switch (opcode & 0xFF800000)
@@ -242,13 +268,20 @@ int main(int argc, char *argv[])
                 imm19 = imm19 | 0xFFFFFFFFFFF80000;
             }
             imm19 = (imm19 * 4) + pc;
-
+            if (rt != 31)
+            {
             fprintf(location,"if (x[%u] == 0)\n",rt);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
             
             fprintf(location,"}\n"); //if end bracket
+            }
+            
+            else
+            {
+                fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            }
             
             fprintf(location,"}\n"); //HLJ end bracket
 
@@ -271,12 +304,20 @@ int main(int argc, char *argv[])
             }
             imm19 = (imm19 * 4) + pc;
 
+            if (rt != 31)
+            {
             fprintf(location,"if ((uint32_t)x[%u] == 0)\n",rt);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
             
             fprintf(location,"}\n"); //if end bracket
+            }
+            
+            else
+            {
+                fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            }
             
             fprintf(location,"}\n"); //HLJ end bracket
 
@@ -296,15 +337,18 @@ int main(int argc, char *argv[])
             {
                 imm19 = imm19 | 0xFFFFFFFFFFF80000;
             }
+            
             imm19 = (imm19 * 4) + pc;
 
+            if (rt != 31)
+            {
             fprintf(location,"if (x[%u] != 0)\n",rt);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
             
             fprintf(location,"}\n"); //if end bracket
-            
+            }
             fprintf(location,"}\n"); //HLJ end bracket
 
             goto sum;
@@ -326,12 +370,16 @@ int main(int argc, char *argv[])
             }
             imm19 = (imm19 * 4) + pc;
 
+            if (rt != 31)
+
+            {
             fprintf(location,"if ((uint32_t)x[%u] != 0)\n",rt);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
             
             fprintf(location,"}\n"); //if end bracket
+            }
             
             fprintf(location,"}\n"); //HLJ end bracket
 
@@ -344,26 +392,31 @@ int main(int argc, char *argv[])
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             uint8_t b5 = 1;
-            imm14 = 0x0FFFC000 >> 3;
-            uint8_t b40 = 0x00001F;
+            imm14 = (opcode >> 5) & 0x3FFF;
+            uint8_t b40 = (opcode >> 19) & 0x1F;
             uint8_t digit = imm14 >> 13;
             rt = opcode & 0x1F;
 
             if (digit == 1)
             {
-                imm14 = imm14 | 0xFFFFFFFFFFF80000;
+                imm14 |= 0xFFFFFFFFFFFFC000
             }
             imm14 = (imm14 * 4) + pc;
 
-            uint8_t selbit = b40 | (b5 << 5)
-
-            fprintf(location,"if (x[%u] >> %u == 0)\n",rt,selbit);
+            uint8_t selbit = (b40 | (b5 << 5));
+            if (rt != 31)
+            {
+            fprintf(location,"if (((x[%u] >> %u) & 1) == 0)\n",rt,selbit);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
             
             fprintf(location,"}\n"); //if end bracket
-            
+            }
+            else
+            {
+              fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
+            }
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -374,26 +427,32 @@ int main(int argc, char *argv[])
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             uint8_t b5 = 0;
-            imm14 = 0x0FFFC000 >> 3;
-            uint8_t b40 = 0x00001F;
+            imm14 = (opcode >> 5) & 0x3FFF;
+            uint8_t b40 = (opcode >> 19) & 0x1F;
             uint8_t digit = imm14 >> 13;
             rt = opcode & 0x1F;
 
             if (digit == 1)
             {
-                imm14 = imm14 | 0xFFFFFFFFFFF80000;
+                imm14 |= 0xFFFFFFFFFFFFC000
             }
             imm14 = (imm14 * 4) + pc;
 
-            uint8_t selbit = b40 | (b5 << 5)
+            uint8_t selbit = (b40 | (b5 << 5));
 
-            fprintf(location,"if (x[%u] >> %u == 0)\n",rt,selbit);
+            if (rt != 31)
+            {
+            fprintf(location,"if (((x[%u] >> %u ) & 1) == 0)\n",rt,selbit);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
             
             fprintf(location,"}\n"); //if end bracket
-            
+            }
+            else
+            {
+              fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
+            }
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -404,26 +463,28 @@ int main(int argc, char *argv[])
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             uint8_t b5 = 0;
-            imm14 = 0x0FFFC000 >> 3;
-            uint8_t b40 = 0x00001F;
+            imm14 = (opcode >> 5) & 0x3FFF;
+            uint8_t b40 = (opcode >> 19) & 0x1F;
             uint8_t digit = imm14 >> 13;
             rt = opcode & 0x1F;
 
             if (digit == 1)
             {
-                imm14 = imm14 | 0xFFFFFFFFFFF80000;
+                imm14 |= 0xFFFFFFFFFFFFC000
             }
             imm14 = (imm14 * 4) + pc;
 
-            uint8_t selbit = b40 | (b5 << 5)
+            uint8_t selbit = b40 | (b5 << 5);
 
-            fprintf(location,"if (x[%u] >> %u == 1)\n",rt,selbit);
+            if (rt != 31)
+            {
+            fprintf(location,"if (((x[%u] >> %u ) & 1) == 0)\n",rt,selbit);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
             
             fprintf(location,"}\n"); //if end bracket
-            
+            }
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -434,26 +495,27 @@ int main(int argc, char *argv[])
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             uint8_t b5 = 1;
-            imm14 = 0x0FFFC000 >> 3;
-            uint8_t b40 = 0x00001F;
+            imm14 = (opcode >> 5) & 0x3FFF;
+            uint8_t b40 = (opcode >> 19) & 0x1F;
             uint8_t digit = imm14 >> 13;
             rt = opcode & 0x1F;
 
             if (digit == 1)
             {
-                imm14 = imm14 | 0xFFFFFFFFFFF80000;
+                imm14 |= 0xFFFFFFFFFFFFC000
             }
             imm14 = (imm14 * 4) + pc;
 
-            uint8_t selbit = b40 | (b5 << 5)
-
-            fprintf(location,"if (x[%u] >> %u == 1)\n",rt,selbit);
+            uint8_t selbit = b40 | (b5 << 5);
+            if (rt != 31)
+            {
+            fprintf(location,"if (((x[%u] >> %u) & 1) == 1)\n",rt,selbit);
             fprintf(location,"{\n"); //if start bracket
             
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm14);
             
             fprintf(location,"}\n"); //if end bracket
-            
+            }
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -475,6 +537,27 @@ int main(int argc, char *argv[])
 
             imm26 = (imm26 * 4) + pc;
 
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm26);
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
+            case 0x94000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            
+            imm26 = opcode & 0x03FFFFFF;
+            
+            uint8_t digit = imm26 >> 25;
+            if (digit == 1)
+            {
+                imm26 = imm26 | 0xFFFFFFFFFC000000;
+            }
+
+            imm26 = (imm26 * 4) + pc;
+            fprintf(location,"x[30] = 0x%" PRIX64 ";\n",(pc + 4));
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm26);
             fprintf(location,"}\n"); //HLJ end bracket
 
