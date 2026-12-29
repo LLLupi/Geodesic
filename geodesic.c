@@ -281,6 +281,60 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+
+            case 0xB5000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rt = opcode & 0x1F;
+            imm19 = ((opcode & 0x00FFFFE0) >> 5);
+            uint8_t digit = imm19 >> 18;
+
+            if (digit == 1)
+            {
+                imm19 = imm19 | 0xFFFFFFFFFFF80000;
+            }
+            imm19 = (imm19 * 4) + pc;
+
+            fprintf(location,"if (x[%u] != 0)\n",rt);
+            fprintf(location,"{\n"); //if start bracket
+            
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            
+            fprintf(location,"}\n"); //if end bracket
+            
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
+
+            case 0x35000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+
+            imm19 = ((opcode & 0x00FFFFE0) >> 5);
+            uint8_t digit = imm19 >> 18;
+
+            if (digit == 1)
+            {
+                imm19 = imm19 | 0xFFFFFFFFFFF80000;
+            }
+            imm19 = (imm19 * 4) + pc;
+
+            fprintf(location,"if ((uint32_t)x[%u] != 0)\n",rt);
+            fprintf(location,"{\n"); //if start bracket
+            
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm19);
+            
+            fprintf(location,"}\n"); //if end bracket
+            
+            fprintf(location,"}\n"); //HLJ end bracket
+
+            goto sum;
+            break;
+            }
         }
         switch (opcode & 0xFC000000)
         {
