@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
         fprintf(location,"jump:\n");
         fprintf(location,"switch (v)\n");
         fprintf(location,"{\n"); //switch start bracket
-        for (int i = pc; i < rom_size; i = i + 4)
+        for (uint64_t i = pc; i < rom_size; i = i + 4)
         {
             fprintf(location,"case 0x%" PRIX64 ":\n",i);
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",i);
@@ -190,7 +190,12 @@ int main(int argc, char *argv[])
             }
             fprintf(location,"uint64_t result = x[%u] + %u;\n",rn,imm12);
             fprintf(location,"nzcv = (~x[%u] & result) >> 63 | (result < %u) << 1 | (result == 0) << 2 | (result >> 63) << 3;\n",rn,imm12);
+            
+            if (rd != 31)
+            {
             fprintf(location,"x[%u] = result;\n",rd);
+            }
+            
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -210,7 +215,10 @@ int main(int argc, char *argv[])
             }
             fprintf(location,"uint32_t result = (uint32_t)x[%u] + %u;\n",rn,imm12);
             fprintf(location,"nzcv = (~x[%u] & result) >> 31 | (result < %u) << 1 | (result == 0) << 2 | (result >> 31) << 3;\n",rn,imm12);
+            if (rd != 31)
+            {
             fprintf(location,"x[%u] = result;\n",rd);
+            }
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
@@ -231,8 +239,8 @@ int main(int argc, char *argv[])
             }
 
             imm26 = (imm26 * 4) + pc;
-            
-            fprintf(location,"goto HLJ_0x%" PRIX64 ":\n",imm26);
+
+            fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm26);
             fprintf(location,"}\n"); //HLJ end bracket
 
             goto sum;
