@@ -18,6 +18,7 @@ int main(int argc, char *argv[])
     uint8_t rt;
     uint32_t imm12;
     uint64_t imm14;
+    uint64_t imm16;
     uint64_t imm19;
     uint32_t imm24;
     uint64_t imm26;
@@ -238,6 +239,22 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+            
+            case 0xD2800000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            
+            uint8_t hw = (opcode & 0x00600000) >> 21;
+            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            rd = opcode & 0x1F;
+            imm16 = imm16 << (hw * 16);
+            
+            fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
+
+            fprintf(location,"}\n"); //HLJ end bracket
+            }
+            
 
             case 0x31000000:
             {
