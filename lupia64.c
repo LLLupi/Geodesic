@@ -16,6 +16,8 @@ int main(int argc, char *argv[])
     uint8_t rd;
     uint8_t rn;
     uint8_t rt;
+    uint8_t immlo;
+    uint64_t immhi;
     uint32_t imm12;
     uint64_t imm14;
     uint64_t imm16;
@@ -326,7 +328,7 @@ int main(int argc, char *argv[])
             {
             uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
             uint8_t hw = (opcode & 0x00600000) >> 21;
-            imm16 = (imm16 << (hw * 16));
+            imm16 = ~(imm16 << (hw * 16));
             
             fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
             }
@@ -345,7 +347,7 @@ int main(int argc, char *argv[])
             if (rd != 31 && hw < 2)
             {
             uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
-            imm16 = (imm16 << (hw * 16));
+            imm16 = (uint32_t)~(imm16 << (hw * 16));
             
             fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
             }
@@ -686,6 +688,34 @@ int main(int argc, char *argv[])
             fprintf(location,"goto HLJ_0x%" PRIX64 ";\n",imm26);
             fprintf(location,"}\n"); //HLJ end bracket
 
+            goto sum;
+            break;
+            }
+        }
+        switch (opcode & 0x9F000000)
+        {
+            case 0x10000000: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = 0x0000001F
+            if (rd != 31)
+            { 
+            immlo = (opcode & 0x60000000) >> 29;
+            immhi = ((opcode & 0x00FFFFE0) >> 5) << 2;
+            immhi = immhi | immlo;
+            uint8_t digit = immhi >> 20;
+            immhi = immhi << 43;
+            if (digit == 1)
+            {
+              0xFFFFFFFFFFE00000
+            }
+            immhi = immhi + pc;
+            fprintf(location,"x[%u] = 0x%" PRIX64 ":\n",rd,immhi);
+            }
+
+
+            fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
             }
