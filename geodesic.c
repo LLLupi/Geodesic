@@ -195,6 +195,24 @@ int main(int argc, char *argv[])
             
             }
             
+            case 0xD1000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+            fprintf(location,"x[%u] = x[%u] - %u;\n",rd,rn,imm12);
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+            
             case 0x11000000:
             {
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
@@ -209,6 +227,26 @@ int main(int argc, char *argv[])
             }
             
             fprintf(location,"uint32_t result = (uint32_t)x[%u] + %u;\n",rn,imm12);
+            fprintf(location,"x[%u] = result;\n",rd);
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+
+            case 0x51000000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            rn = (opcode >> 5) & 0x1F;
+            sh = (opcode >> 22) & 0x1;
+            imm12 = (opcode >> 10) & 0xFFF;
+            if (sh == 0x1)
+            {
+                imm12 = imm12 << 12;
+            }
+            
+            fprintf(location,"uint32_t result = (uint32_t)x[%u] - %u;\n",rn,imm12);
             fprintf(location,"x[%u] = result;\n",rd);
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
