@@ -245,14 +245,37 @@ int main(int argc, char *argv[])
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
             
-            uint8_t hw = (opcode & 0x00600000) >> 21;
-            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
             rd = opcode & 0x1F;
+            if (rd != 31)
+            {
+            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            uint8_t hw = (opcode & 0x00600000) >> 21;
             imm16 = imm16 << (hw * 16);
             
             fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
-
+            }
             fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+            case 0x52800000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            
+            uint8_t hw = (opcode & 0x00600000) >> 21;
+            rd = opcode & 0x1F;
+            if (hw < 2 && rd != 31)
+            {
+            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            imm16 = imm16 << (hw * 16);
+            
+            fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
+            }
+            
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
             }
             
 
