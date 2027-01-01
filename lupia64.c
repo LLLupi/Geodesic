@@ -698,20 +698,19 @@ int main(int argc, char *argv[])
             {
             fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
             fprintf(location,"{\n"); //HLJ start bracket
-            rd = 0x0000001F
+            rd = opcode & 0x1F;
             if (rd != 31)
             { 
             immlo = (opcode & 0x60000000) >> 29;
             immhi = ((opcode & 0x00FFFFE0) >> 5) << 2;
             immhi = immhi | immlo;
             uint8_t digit = immhi >> 20;
-            immhi = immhi << 43;
             if (digit == 1)
             {
-              0xFFFFFFFFFFE00000
+              immhi = immhi | 0xFFFFFFFFFFE00000;
             }
             immhi = immhi + pc;
-            fprintf(location,"x[%u] = 0x%" PRIX64 ":\n",rd,immhi);
+            fprintf(location,"x[%u] = 0x%" PRIX64 ";\n",rd,immhi);
             }
 
 
