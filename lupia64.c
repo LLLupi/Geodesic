@@ -718,6 +718,33 @@ int main(int argc, char *argv[])
             goto sum;
             break;
             }
+            
+            case 0x90000000: 
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            if (rd != 31)
+            { 
+            uint64_t page = 0xFFFFFFFFFFFFF000 & pc;
+
+            immlo = (opcode & 0x60000000) >> 29;
+            immhi = ((opcode & 0x00FFFFE0) >> 5) << 2;
+            immhi = immhi | immlo;
+            uint8_t digit = immhi >> 20;
+            if (digit == 1)
+            {
+              immhi = immhi | 0xFFFFFFFFFFE00000;
+            }
+            immhi = (immhi << 12) + page;
+            fprintf(location,"x[%u] = 0x%" PRIX64 ";\n",rd,immhi);
+            }
+
+
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
         }
 
         sum:
