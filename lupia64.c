@@ -15,6 +15,7 @@ int main(int argc, char *argv[])
     uint8_t rd;
     uint8_t rn;
     uint8_t rt;
+    uint8_t rm;
     uint8_t immlo;
     uint64_t immhi;
     uint32_t imm12;
@@ -54,7 +55,7 @@ int main(int argc, char *argv[])
         
         
         fprintf(location,"uint8_t memory[65536] = {0};\n");
-        fprintf(location,"uint64_t x[32] = {0};\n");
+        fprintf(location,"uint64_t x[33] = {0};\n");
         fprintf(location,"size_t memory_size = sizeof memory;\n");
         fprintf(location,"uint8_t nzcv = 0;\n");
         fprintf(location,"uint64_t v = 0;\n\n"); // used for jump instruction (future add)
@@ -172,6 +173,60 @@ int main(int argc, char *argv[])
             break;
             }
 
+        }
+        switch (opcode & 0xFFE0FC00)
+        {
+            case 0x9AC02000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            if (rd != 31)
+            {
+            rm = opcode & 0x001F;
+            rn = (opcode >> 5) & 0x1F;
+            if (rm == 31)
+            {
+                rm = 32;
+            }
+
+            if (rn == 31)
+            {
+                rn = 32;
+            }
+            
+            fprintf(location,"x[%u] = x[%u] << %u;\n",rd,rn,(rm & 0x3F));
+            }
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
+
+            case 0x1AC02000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            rd = opcode & 0x1F;
+            if (rd != 31)
+            {
+            rm = opcode & 0x001F;
+            rn = (opcode >> 5) & 0x1F;
+            if (rm == 31)
+            {
+                rm = 32;
+            }
+            
+            if (rn == 31)
+            {
+                rn = 32;
+            }
+            fprintf(location,"uint32_t result = x[%u] << %u;\n",rn,(rm & 0x1F));
+            fprintf(location,"x[%u] = result;\n",rd);
+            }
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }
         }
 
         switch (opcode & 0xFF800000)
