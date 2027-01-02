@@ -1,14 +1,14 @@
-# LupiA64
+# Geodesic
 
 
 
-LupiA64 is a tool for converting ARM64 bins to .c files (Decompiling). It focuses on Performance and uses intelligent but simple tricks for making the output smaller, faster and better.
+Geodesic is a tool for converting ARM64 bins to .c files (Decompiling). It focuses on Performance and uses intelligent but simple tricks for making the output smaller, faster and better.
 
-### Why use LupiA64?
+### Why use Geodesic?
 
 1\. Speed
 
-LupiA64 is aimed to be the fastest decompiler, it uses HLJ (High Level Jumping) for simulating Jumps in memory without predicting them or using JIT (Just In Time. Is Slow). And it optimizes every line of code. This makes the output light and really fast to run.
+Geodesic is aimed to be the fastest decompiler, it uses HLJ (High Level Jumping) for simulating Jumps in memory without predicting them or using JIT (Just In Time. Is Slow). And it optimizes every line of code. This makes the output light and really fast to run.
 
 
 
@@ -18,10 +18,10 @@ The creation is slower, but the results are faster, better, more stable and easi
 
 ### How to use
 
-after compiling the Lupia64.c program using a C compiler, run the program with this arguments:
+after compiling the Geodesic program using a C compiler, run the program with this arguments:
 
 ```
-lupia64 rom.bin output.c
+geodesic rom.bin output.c
 ```
 rom.bin is the ARM64 file and output.c will be the decompiled version of the ARM64 file
 
