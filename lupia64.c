@@ -9,7 +9,6 @@ int main(int argc, char *argv[])
     uint8_t memory[65536] = {0};
     //uint64_t x[31] = {0}; only enable when testing
     uint64_t pc = 0; 
-    uint64_t v = 0;
     uint32_t opcode = 0;  
     size_t memory_size = sizeof memory;
     //uint8_t nzcv = 0; only enable when testing
@@ -22,7 +21,6 @@ int main(int argc, char *argv[])
     uint64_t imm14;
     uint64_t imm16;
     uint64_t imm19;
-    uint32_t imm24;
     uint64_t imm26;
     uint8_t sh;
 
@@ -288,7 +286,7 @@ int main(int argc, char *argv[])
             rd = opcode & 0x1F;
             if (rd != 31)
             {
-            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            imm16 = (opcode & 0x001FFFE0) >> 5;
             uint8_t hw = (opcode & 0x00600000) >> 21;
             imm16 = imm16 << (hw * 16);
             
@@ -307,7 +305,7 @@ int main(int argc, char *argv[])
             rd = opcode & 0x1F;
             if (hw < 2 && rd != 31)
             {
-            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            imm16 = (opcode & 0x001FFFE0) >> 5;
             imm16 = imm16 << (hw * 16);
             
             fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
@@ -326,7 +324,7 @@ int main(int argc, char *argv[])
             rd = opcode & 0x1F;
             if (rd != 31)
             {
-            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            imm16 = (opcode & 0x001FFFE0) >> 5;
             uint8_t hw = (opcode & 0x00600000) >> 21;
             imm16 = ~(imm16 << (hw * 16));
             
@@ -346,7 +344,7 @@ int main(int argc, char *argv[])
             uint8_t hw = (opcode & 0x00600000) >> 21;
             if (rd != 31 && hw < 2)
             {
-            uint64_t imm16 = (opcode & 0x001FFFE0) >> 5;
+            imm16 = (opcode & 0x001FFFE0) >> 5;
             imm16 = (uint32_t)~(imm16 << (hw * 16));
             
             fprintf(location, "x[%u] = 0x%" PRIX64 "ULL;\n", rd, imm16);
@@ -378,7 +376,42 @@ int main(int argc, char *argv[])
             fprintf(location,"}\n"); //HLJ end bracket
             goto sum;
             break;
-            }            
+            }     
+            
+            case 0xF2800000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+            
+            rd = opcode & 0x1F;
+            if (rd != 31)
+            {
+            imm16 = (opcode & 0x001FFFE0) >> 5;
+            uint8_t hw = (opcode & 0x00600000) >> 21;
+            fprintf(location, "x[%u] = (x[%u] & ~(0xFFFFULL << (%u))) | 0x%"PRIX64 "ULL;\n",rd,rd,(hw * 16),(imm16 << (hw * 16)));
+            }
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }  
+            
+            case 0x72800000:
+            {
+            fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+            fprintf(location,"{\n"); //HLJ start bracket
+
+            uint8_t hw = (opcode & 0x00600000) >> 21;
+            rd = opcode & 0x1F;
+            if (hw < 2 && rd != 31)
+            {
+            imm16 = (opcode & 0x001FFFE0) >> 5;
+            fprintf(location, "uint32_t result = (x[%u] & ~(0xFFFFULL << (%u))) | 0x%"PRIX64 "ULL;\n",rd,(unsigned)(hw * 16),(imm16 << (hw * 16)));
+            fprintf(location,"x[%u] = result;\n",rd);
+            }
+            fprintf(location,"}\n"); //HLJ end bracket
+            goto sum;
+            break;
+            }      
         }
         switch (opcode & 0xFF000000)
         {
@@ -746,6 +779,10 @@ int main(int argc, char *argv[])
             break;
             }
         }
+
+        fprintf(location,"HLJ_0x%" PRIX64 ":\n",pc);
+        fprintf(location,"{\n"); //HLJ start bracket
+        fprintf(location,"}\n"); //HLJ end bracket
 
         sum:
         pc = pc + 4;
